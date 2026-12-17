@@ -60,3 +60,6 @@ desktop.ini
 ~$*
 
 data/*.csv
+# Large population data files
+/data/17100148.csv
+/data/17100148.zip
