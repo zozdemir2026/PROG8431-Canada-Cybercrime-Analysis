@@ -58,3 +58,5 @@ desktop.ini
 *.tmp
 *.temp
 ~$*
+
+data/*.csv
