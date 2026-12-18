@@ -1,2 +1,147 @@
-# PROG8431-Canada-Cybercrime-Analysis
-Final group project for PROG8431 exploring Canadian cybercrime trends using statistical analysis, dimensionality reduction, time series analysis, and machine learning.
+# Police-Reported Cybercrime in Canada
+
+**PROG8431 — Data Analysis, Mathematics, Modeling and Algorithms**  
+**Final Group Project | Group 2 | Study period: 2014–2025**
+
+## Project overview
+
+This project examines police-reported cybercrime across Canadian metropolitan areas and identifies ten high-priority areas for potential prevention outreach. We compare population-adjusted cybercrime rates rather than incident counts alone, allowing more meaningful comparisons between areas of different population sizes.
+
+The project integrates Statistics Canada cybercrime and population data, performs exploratory data analysis and statistical testing, and compares machine learning classifiers against a previous-year ranking baseline.
+
+## Research questions
+
+1. Did the average cybercrime rate increase between 2014 and 2025 across matched metropolitan areas?
+2. Can historical cybercrime features and demographic information improve identification of the following year's top ten priority areas compared with the previous-year ranking?
+
+## Data sources
+
+| Source | Published information | Local CSV filename |
+| --- | --- | --- |
+| [Statistics Canada — Table 35-10-0002-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3510000201) | Police-reported cybercrime incident counts and rates per 100,000 population | `35100002.csv` |
+| [Statistics Canada — Table 17-10-0148-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014801) | Population estimates by age group | `17100148.csv` |
+
+The unit of analysis is one metropolitan entry per year. The two parts of Ottawa–Gatineau are retained separately. Overlapping national and provincial totals are excluded.
+
+## Methodology
+
+1. **Data preparation:** filter metropolitan records, check duplicate measurement keys, reshape counts and rates, remove incomplete observations, and integrate demographic data by geographic code and year.
+2. **Exploratory data analysis:** examine descriptive statistics, distributions, potential outliers, missing observations, geographical differences, annual trends, age composition, and Spearman correlations.
+3. **Statistical testing:** apply Shapiro–Wilk, a paired t-test, an exact sign test, and Fisher's exact test.
+4. **Feature engineering:** construct lagged incident counts and rates, rate changes, three-year mean rates, and lagged demographic percentages.
+5. **Classification and dimensionality reduction:** evaluate Logistic Regression and Gaussian Naïve Bayes, with history-only, PCA, and age-feature variants. Fit scaling and PCA on training data only.
+6. **Model evaluation:** compare methods using chronological validation for 2023–2024 and a separate retrospective check for 2025.
+
+## Key results
+
+| Measure | Result |
+| --- | ---: |
+| Complete cybercrime area-year observations | 436 |
+| Matched demographic observations | 436 of 436 (100%) |
+| Metropolitan entries | 41 |
+| Matched areas for historical testing | 30 |
+| Historical modeling observations | 313 |
+| 2026 shortlist candidates | 41 |
+| Mean reported rate in 2014, per 100,000 | 63.35 |
+| Mean reported rate in 2025, per 100,000 | 297.07 |
+| Paired t-test p-value | 2.02 × 10⁻⁹ |
+| Exact sign test p-value | 9.31 × 10⁻¹⁰ |
+| PCA components retained | 3 of 4 |
+| PCA training variance retained | 99.8–99.9% |
+
+The historical hypothesis was supported. All 30 matched areas experienced an increase in reported cybercrime rates between 2014 and 2025.
+
+### Model comparison
+
+| Method | 2023 hits | 2024 hits | Total hits |
+| --- | ---: | ---: | ---: |
+| Previous-year ranking (selected) | 8 | 8 | **16** |
+| Logistic Regression — history | 8 | 7 | 15 |
+| Logistic Regression — PCA | 8 | 7 | 15 |
+| Logistic Regression — history + age | 7 | 7 | 14 |
+| Gaussian Naïve Bayes — history | 7 | 8 | 15 |
+| Gaussian Naïve Bayes — PCA | 7 | 8 | 15 |
+| Gaussian Naïve Bayes — history + age | 7 | 8 | 15 |
+
+The maximum achievable total within the common eligible candidate sets was 18 hits, since only eight of the actual top ten areas were eligible in 2023. Two actual priority areas were excluded for insufficient history.
+
+Neither classifier consistently outperformed the baseline. PCA reduced dimensionality without improving validation hits, and demographic features did not improve validation performance under the tested configurations.
+
+### 2025 retrospective evaluation
+
+| Metric | Result |
+| --- | ---: |
+| Correct priority selections | 7 of 10 |
+| Precision@10 | 70% |
+| Recall@10 | 70% |
+| F1-score | 0.70 |
+
+The notebook includes the model comparison chart, confusion matrix, and proposed 2026 priority shortlist. The previous-year ranking is recommended as a practical starting point for outreach planning.
+
+## Getting started
+
+### Expected project structure
+
+Keep the notebook and datasets in the following layout. The processed CSV files are generated by the notebook.
+
+```text
+PROG8431-Canada-Cybercrime-Analysis/
+├── README.md
+├── notebooks/
+│   └── Canada_Cybercrime_Final_Analysis.ipynb
+└── data/
+    ├── 35100002.csv
+    ├── 17100148.csv
+    └── processed/
+        ├── cybercrime_cleaned_age.csv
+        ├── cybercrime_model_ready_age.csv
+        └── cybercrime_forecast_2026_age.csv
+```
+
+### Installation and execution
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/zozdemir2026/PROG8431-Canada-Cybercrime-Analysis.git
+   cd PROG8431-Canada-Cybercrime-Analysis
+   ```
+
+2. Create a Python 3 virtual environment (optional but recommended):
+
+   ```bash
+   python -m venv .venv
+   ```
+
+   Activate it in Windows PowerShell with `.\.venv\Scripts\Activate.ps1`, or on macOS/Linux with `source .venv/bin/activate`.
+
+3. Install the required libraries:
+
+   ```bash
+   python -m pip install pandas numpy matplotlib seaborn scipy scikit-learn notebook ipykernel
+   ```
+
+4. Obtain the two source CSVs from the linked Statistics Canada tables, using the same dataset versions as the group analysis where possible. Place the files directly in `data/` with the filenames shown above. Updated source releases may produce different results.
+
+5. Open the final notebook in Jupyter or VS Code, select the Python environment with the required libraries, and run all cells from top to bottom. The notebook should run with its working directory set to `notebooks/`.
+
+## Limitations
+
+- Police records reflect reported incidents and recording practices, not all cybercrime.
+- Metropolitan reporting coverage and census boundaries may differ.
+- Area-level age shares do not identify the demographics of individual victims or offenders.
+- Validation covers only two years, with limited candidate coverage in 2023.
+- The 2025 evaluation is retrospective; that year was explored during EDA, so it is not a completely unseen final test.
+- Publication delays and later data revisions affect real-world forecasting. The 2026 shortlist is a planning exercise based on the latest complete year used by the project, not a forecast produced at the beginning of 2026.
+
+## Team members
+
+- Senay Teweldebrhan
+- Zeynep Ozdemir
+- Juan Camilo Chirivi
+
+Group 2 — PROG8431 Final Group Project.
+
+## Conclusion
+
+Reported cybercrime rates increased substantially across the matched metropolitan areas. A simple previous-year ranking performed better in validation than the tested classifiers, demonstrating the value of comparing more complex methods with a meaningful baseline. The shortlist should be interpreted alongside local knowledge and data limitations rather than as a guarantee of future cybercrime rates or prevention outcomes.
